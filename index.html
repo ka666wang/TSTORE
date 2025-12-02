@@ -326,6 +326,85 @@
       width: 300px;
       height: 300px;
     }
+
+    /* 流程圖樣式 */
+    .flowchart-container {
+      margin: 40px 0;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      border: 3px solid var(--christmas-green);
+      overflow-x: auto;
+    }
+
+    .flowchart-title {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      color: var(--christmas-red);
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .flowchart-svg {
+      width: 100%;
+      height: auto;
+      min-height: 600px;
+    }
+
+    .flow-node {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .flow-node:hover {
+      filter: brightness(1.1);
+      transform: scale(1.05);
+    }
+
+    .flow-arrow {
+      stroke: var(--christmas-red);
+      stroke-width: 2;
+      fill: none;
+      marker-end: url(#arrowhead);
+      animation: flowAnimation 2s ease-in-out infinite;
+    }
+
+    @keyframes flowAnimation {
+      0%, 100% { stroke-dashoffset: 0; opacity: 0.6; }
+      50% { stroke-dashoffset: -20; opacity: 1; }
+    }
+
+    .flow-text {
+      font-family: 'Roboto', sans-serif;
+      font-size: 12px;
+      fill: var(--snow-dark);
+      pointer-events: none;
+    }
+
+    .flow-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: bold;
+      font-size: 14px;
+      fill: var(--christmas-red);
+    }
+
+    .flow-highlight {
+      animation: pulse 1.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.6));
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .flow-arrow.flow-highlight {
+      stroke-width: 3 !important;
+      stroke: #dc2626 !important;
+      filter: drop-shadow(0 0 4px rgba(220, 38, 38, 0.8));
+    }
   </style>
 </head>
 
@@ -346,6 +425,140 @@
       <button class="filter-btn" data-filter="mid">$10,000 - $30,000</button>
       <button class="filter-btn" data-filter="high">$30,000 - $100,000</button>
       <button class="filter-btn" data-filter="veryHigh">$100,000 以上</button>
+    </div>
+
+    <div class="flowchart-container">
+      <h2 class="flowchart-title">📊 系統架構流程圖</h2>
+      <svg class="flowchart-svg" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+        <!-- 定義箭頭標記 -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+            <polygon points="0 0, 10 3, 0 6" fill="#dc2626" />
+          </marker>
+          <linearGradient id="apiGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#e0f2fe;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#bae6fd;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="functionGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#fef3c7;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#fde68a;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="domGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#d1fae5;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#a7f3d0;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+
+        <!-- 外部 API 區塊 -->
+        <g id="external-api">
+          <rect x="50" y="50" width="200" height="120" rx="10" fill="url(#apiGradient)" stroke="#1e40af" stroke-width="2" class="flow-node"/>
+          <text x="150" y="85" text-anchor="middle" class="flow-title">外部 API</text>
+          <text x="150" y="105" text-anchor="middle" class="flow-text">Google Sheets</text>
+          <text x="150" y="125" text-anchor="middle" class="flow-text">CSV_URL</text>
+          <text x="150" y="145" text-anchor="middle" class="flow-text">PapaParse Library</text>
+        </g>
+
+        <!-- init() Function -->
+        <g id="init-function">
+          <rect x="350" y="50" width="180" height="100" rx="10" fill="url(#functionGradient)" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="440" y="80" text-anchor="middle" class="flow-title">init()</text>
+          <text x="440" y="100" text-anchor="middle" class="flow-text">頁面載入時執行</text>
+          <text x="440" y="120" text-anchor="middle" class="flow-text">調用 Papa.parse()</text>
+        </g>
+
+        <!-- Papa.parse 處理 -->
+        <g id="papa-parse">
+          <rect x="600" y="50" width="180" height="100" rx="10" fill="url(#functionGradient)" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="690" y="80" text-anchor="middle" class="flow-title">Papa.parse()</text>
+          <text x="690" y="100" text-anchor="middle" class="flow-text">下載 CSV</text>
+          <text x="690" y="120" text-anchor="middle" class="flow-text">解析資料</text>
+        </g>
+
+        <!-- 資料儲存 -->
+        <g id="data-storage">
+          <rect x="350" y="220" width="180" height="80" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="440" y="250" text-anchor="middle" class="flow-title">allData</text>
+          <text x="440" y="270" text-anchor="middle" class="flow-text">儲存所有商品資料</text>
+        </g>
+
+        <!-- setupFilterButtons() -->
+        <g id="setup-filter">
+          <rect x="600" y="220" width="200" height="80" rx="10" fill="url(#functionGradient)" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="700" y="250" text-anchor="middle" class="flow-title">setupFilterButtons()</text>
+          <text x="700" y="270" text-anchor="middle" class="flow-text">綁定按鈕點擊事件</text>
+        </g>
+
+        <!-- 事件綁定 -->
+        <g id="event-binding">
+          <rect x="850" y="220" width="100" height="80" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="900" y="250" text-anchor="middle" class="flow-title">事件</text>
+          <text x="900" y="270" text-anchor="middle" class="flow-text">click</text>
+        </g>
+
+        <!-- filterAndRender() -->
+        <g id="filter-render">
+          <rect x="350" y="360" width="200" height="100" rx="10" fill="url(#functionGradient)" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="450" y="390" text-anchor="middle" class="flow-title">filterAndRender()</text>
+          <text x="450" y="410" text-anchor="middle" class="flow-text">根據價格篩選</text>
+          <text x="450" y="430" text-anchor="middle" class="flow-text">產生 filteredData</text>
+        </g>
+
+        <!-- renderCards() -->
+        <g id="render-cards">
+          <rect x="600" y="360" width="200" height="100" rx="10" fill="url(#functionGradient)" stroke="#f59e0b" stroke-width="2" class="flow-node"/>
+          <text x="700" y="390" text-anchor="middle" class="flow-title">renderCards()</text>
+          <text x="700" y="410" text-anchor="middle" class="flow-text">處理每筆資料</text>
+          <text x="700" y="430" text-anchor="middle" class="flow-text">生成 HTML</text>
+        </g>
+
+        <!-- DOM 操作 -->
+        <g id="dom-operation">
+          <rect x="350" y="520" width="200" height="100" rx="10" fill="url(#domGradient)" stroke="#16a34a" stroke-width="2" class="flow-node"/>
+          <text x="450" y="550" text-anchor="middle" class="flow-title">DOM 操作</text>
+          <text x="450" y="570" text-anchor="middle" class="flow-text">app.innerHTML</text>
+          <text x="450" y="590" text-anchor="middle" class="flow-text">動態生成卡片</text>
+        </g>
+
+        <!-- 使用者介面 -->
+        <g id="ui-result">
+          <rect x="600" y="520" width="200" height="100" rx="10" fill="url(#domGradient)" stroke="#16a34a" stroke-width="2" class="flow-node"/>
+          <text x="700" y="550" text-anchor="middle" class="flow-title">使用者介面</text>
+          <text x="700" y="570" text-anchor="middle" class="flow-text">#app 容器</text>
+          <text x="700" y="590" text-anchor="middle" class="flow-text">商品卡片顯示</text>
+        </g>
+
+        <!-- 資料流箭頭 -->
+        <!-- API → init -->
+        <path d="M 250 110 L 350 100" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- init → Papa.parse -->
+        <path d="M 530 100 L 600 100" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- Papa.parse → allData -->
+        <path d="M 690 150 L 440 220" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- Papa.parse → setupFilterButtons -->
+        <path d="M 690 150 L 700 220" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- setupFilterButtons → Event -->
+        <path d="M 800 260 L 850 260" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- Event → filterAndRender -->
+        <path d="M 900 300 L 450 410" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- allData → filterAndRender -->
+        <path d="M 440 300 L 450 360" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- filterAndRender → renderCards -->
+        <path d="M 550 410 L 600 410" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- renderCards → DOM -->
+        <path d="M 700 460 L 450 520" class="flow-arrow" stroke-dasharray="5,5"/>
+        <!-- DOM → UI -->
+        <path d="M 550 570 L 600 570" class="flow-arrow" stroke-dasharray="5,5"/>
+
+        <!-- 標註文字 -->
+        <text x="300" y="95" class="flow-text" fill="#dc2626" font-weight="bold">1. API 請求</text>
+        <text x="565" y="95" class="flow-text" fill="#dc2626" font-weight="bold">2. 初始化</text>
+        <text x="565" y="200" class="flow-text" fill="#dc2626" font-weight="bold">3. 資料儲存</text>
+        <text x="815" y="200" class="flow-text" fill="#dc2626" font-weight="bold">4. 事件綁定</text>
+        <text x="475" y="340" class="flow-text" fill="#dc2626" font-weight="bold">5. 篩選處理</text>
+        <text x="725" y="340" class="flow-text" fill="#dc2626" font-weight="bold">6. 渲染處理</text>
+        <text x="475" y="500" class="flow-text" fill="#dc2626" font-weight="bold">7. DOM 更新</text>
+        <text x="725" y="500" class="flow-text" fill="#dc2626" font-weight="bold">8. 顯示結果</text>
+      </svg>
     </div>
 
     <div id="app" class="grid">
@@ -467,6 +680,77 @@
       });
     }
     init();
+
+    // 流程圖交互功能
+    (function() {
+      const nodes = document.querySelectorAll('.flow-node');
+      const arrows = document.querySelectorAll('.flow-arrow');
+      
+      // 為每個節點添加點擊事件
+      nodes.forEach(node => {
+        node.addEventListener('click', function() {
+          // 移除所有高亮
+          nodes.forEach(n => n.classList.remove('flow-highlight'));
+          arrows.forEach(a => a.classList.remove('flow-highlight'));
+          
+          // 高亮當前節點
+          this.classList.add('flow-highlight');
+          
+          // 根據節點 ID 高亮相關箭頭
+          const nodeId = this.parentElement.id;
+          highlightRelatedArrows(nodeId);
+        });
+        
+        // 滑鼠懸停效果
+        node.addEventListener('mouseenter', function() {
+          this.style.filter = 'brightness(1.15)';
+          this.style.transform = 'scale(1.05)';
+        });
+        
+        node.addEventListener('mouseleave', function() {
+          this.style.filter = '';
+          this.style.transform = '';
+        });
+      });
+      
+      function highlightRelatedArrows(nodeId) {
+        // 根據節點 ID 高亮相關的資料流箭頭
+        const arrowMap = {
+          'external-api': [0], // API → init
+          'init-function': [0, 1], // API → init, init → Papa.parse
+          'papa-parse': [1, 2, 3], // init → Papa.parse, Papa.parse → allData, Papa.parse → setupFilterButtons
+          'data-storage': [2, 6], // Papa.parse → allData, allData → filterAndRender
+          'setup-filter': [3, 4], // Papa.parse → setupFilterButtons, setupFilterButtons → Event
+          'event-binding': [4, 5], // setupFilterButtons → Event, Event → filterAndRender
+          'filter-render': [5, 6, 7], // Event → filterAndRender, allData → filterAndRender, filterAndRender → renderCards
+          'render-cards': [7, 8], // filterAndRender → renderCards, renderCards → DOM
+          'dom-operation': [8, 9], // renderCards → DOM, DOM → UI
+          'ui-result': [9] // DOM → UI
+        };
+        
+        if (arrowMap[nodeId]) {
+          arrowMap[nodeId].forEach(index => {
+            if (arrows[index]) {
+              arrows[index].classList.add('flow-highlight');
+              arrows[index].style.strokeWidth = '3';
+              arrows[index].style.stroke = '#dc2626';
+            }
+          });
+        }
+      }
+      
+      // 重置高亮
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.flow-node')) {
+          nodes.forEach(n => n.classList.remove('flow-highlight'));
+          arrows.forEach(a => {
+            a.classList.remove('flow-highlight');
+            a.style.strokeWidth = '2';
+            a.style.stroke = '#dc2626';
+          });
+        }
+      });
+    })();
   </script>
 
 </body>
